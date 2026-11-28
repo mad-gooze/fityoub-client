@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "app.still.scale"
+    namespace = "com.madgooze.fityoub"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.still.scale"
+        applicationId = "com.madgooze.fityoub"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     buildTypes {
@@ -34,13 +34,6 @@ android {
 dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("com.google.android.material:material:1.12.0")
     implementation("com.google.android.gms:play-services-auth:21.3.0")
 }
-
-val copyWeb = tasks.register<Copy>("copyWeb") {
-    from("../../web")
-    include("index.html", "app.js", "protocol.js", "styles.css", "fonts/**")
-    into("src/main/assets/www")
-}
-
-tasks.named("preBuild") { dependsOn(copyWeb) }

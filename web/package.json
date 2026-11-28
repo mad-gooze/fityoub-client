@@ -1,8 +1,0 @@
-{
-  "name": "still",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test protocol.test.mjs health.test.mjs"
-  }
-}

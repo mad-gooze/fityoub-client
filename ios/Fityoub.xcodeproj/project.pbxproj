@@ -1,0 +1,339 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		147E77DE5AA3D6A0EAB80415 /* HealthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDEDD2FF5FD13AEF27EBFECF /* HealthStore.swift */; };
+		C4E8A1B27D3F49A0B6C15E27 /* BodyComposition.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5F9B2C38E405AB1C7D26F38 /* BodyComposition.swift */; };
+		1C41EC9BEBACFF1A1FDB24A9 /* ScaleSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31CD67FBB86834FA1E18DF85 /* ScaleSession.swift */; };
+		7B7E78CCAFEE960D55B46FFD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 84F59BFB5D9854DBDC4EDD2A /* Assets.xcassets */; };
+		A9BDD41AF6ACC43AC73B04C9 /* ScaleBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AC9B595C3DF18AC40F91BF4 /* ScaleBluetooth.swift */; };
+		B458F2E32127471B57A29983 /* FityoubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 192C756E247E76E70A3D7014 /* FityoubApp.swift */; };
+		DBFBE9FEC0B981C233BDC0D9 /* ScaleScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A656DFAB1A8B803F37DD20 /* ScaleScreen.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0AC9B595C3DF18AC40F91BF4 /* ScaleBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScaleBluetooth.swift; sourceTree = "<group>"; };
+		1278754A1C96BC1E82604D8B /* Fityoub.app */ = {isa = PBXFileReference; includeInIndex = 0; name = Fityoub.app; path = "Fityoub Scale.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		192C756E247E76E70A3D7014 /* FityoubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FityoubApp.swift; sourceTree = "<group>"; };
+		D5F9B2C38E405AB1C7D26F38 /* BodyComposition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyComposition.swift; sourceTree = "<group>"; };
+		31CD67FBB86834FA1E18DF85 /* ScaleSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScaleSession.swift; sourceTree = "<group>"; };
+		84F59BFB5D9854DBDC4EDD2A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8FF2CF88E89F0929B852BA35 /* Fityoub.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Fityoub.entitlements; sourceTree = "<group>"; };
+		A44B65647E2D2D6467E3F361 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F8A656DFAB1A8B803F37DD20 /* ScaleScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScaleScreen.swift; sourceTree = "<group>"; };
+		FDEDD2FF5FD13AEF27EBFECF /* HealthStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthStore.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		296A96CA7100C205DDC16EDC /* Fityoub */ = {
+			isa = PBXGroup;
+			children = (
+				84F59BFB5D9854DBDC4EDD2A /* Assets.xcassets */,
+				8FF2CF88E89F0929B852BA35 /* Fityoub.entitlements */,
+				D5F9B2C38E405AB1C7D26F38 /* BodyComposition.swift */,
+				192C756E247E76E70A3D7014 /* FityoubApp.swift */,
+				FDEDD2FF5FD13AEF27EBFECF /* HealthStore.swift */,
+				A44B65647E2D2D6467E3F361 /* Info.plist */,
+				0AC9B595C3DF18AC40F91BF4 /* ScaleBluetooth.swift */,
+				F8A656DFAB1A8B803F37DD20 /* ScaleScreen.swift */,
+				31CD67FBB86834FA1E18DF85 /* ScaleSession.swift */,
+			);
+			path = Fityoub;
+			sourceTree = "<group>";
+		};
+		6D8F55E4FB0943662BEEC28B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1278754A1C96BC1E82604D8B /* Fityoub.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F7E84884A1B3E88B6CE14842 = {
+			isa = PBXGroup;
+			children = (
+				296A96CA7100C205DDC16EDC /* Fityoub */,
+				6D8F55E4FB0943662BEEC28B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		30172190238ED59B9C76003F /* Fityoub */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C13A03FF88FC6B3D19652FD5 /* Build configuration list for PBXNativeTarget "Fityoub" */;
+			buildPhases = (
+				72CEEA3184DF0E141C25F725 /* Sources */,
+				36BD5BDA7D5AFF977988B50D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Fityoub;
+			packageProductDependencies = (
+			);
+			productName = Fityoub;
+			productReference = 1278754A1C96BC1E82604D8B /* Fityoub.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B41F53C6FDCBB9FE2FC725AF /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					30172190238ED59B9C76003F = {
+						DevelopmentTeam = 3PDJ9Z7PV6;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 712A26933DAF53940F547C12 /* Build configuration list for PBXProject "Fityoub" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F7E84884A1B3E88B6CE14842;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6D8F55E4FB0943662BEEC28B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				30172190238ED59B9C76003F /* Fityoub */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		36BD5BDA7D5AFF977988B50D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7B7E78CCAFEE960D55B46FFD /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		72CEEA3184DF0E141C25F725 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C4E8A1B27D3F49A0B6C15E27 /* BodyComposition.swift in Sources */,
+				B458F2E32127471B57A29983 /* FityoubApp.swift in Sources */,
+				147E77DE5AA3D6A0EAB80415 /* HealthStore.swift in Sources */,
+				A9BDD41AF6ACC43AC73B04C9 /* ScaleBluetooth.swift in Sources */,
+				DBFBE9FEC0B981C233BDC0D9 /* ScaleScreen.swift in Sources */,
+				1C41EC9BEBACFF1A1FDB24A9 /* ScaleSession.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1678043F4D0A2E5B884027D4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Fityoub/Fityoub.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3PDJ9Z7PV6;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Fityoub/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.madgooze.fityoub;
+				PRODUCT_NAME = "Fityoub Scale";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		360DADC80A7B65F2B995E0F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		ABA3993CB75BA0F51C60D745 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E7E1209DDD57260229C0D47F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Fityoub/Fityoub.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3PDJ9Z7PV6;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Fityoub/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.madgooze.fityoub;
+				PRODUCT_NAME = "Fityoub Scale";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		712A26933DAF53940F547C12 /* Build configuration list for PBXProject "Fityoub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				360DADC80A7B65F2B995E0F5 /* Debug */,
+				ABA3993CB75BA0F51C60D745 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C13A03FF88FC6B3D19652FD5 /* Build configuration list for PBXNativeTarget "Fityoub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1678043F4D0A2E5B884027D4 /* Debug */,
+				E7E1209DDD57260229C0D47F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B41F53C6FDCBB9FE2FC725AF /* Project object */;
+}

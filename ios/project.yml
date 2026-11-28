@@ -1,6 +1,6 @@
-name: Still
+name: Fityoub
 options:
-  bundleIdPrefix: app.still
+  bundleIdPrefix: com.madgooze
   deploymentTarget:
     iOS: "16.0"
   createIntermediateGroups: true
@@ -8,36 +8,21 @@ settings:
   SWIFT_VERSION: "5.0"
   TARGETED_DEVICE_FAMILY: "1"
 targets:
-  Still:
+  Fityoub:
     type: application
     platform: iOS
     sources:
-      - path: Still
-        excludes:
-          - web
+      - path: Fityoub
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: app.still.scale
-      PRODUCT_NAME: Still
-      INFOPLIST_FILE: Still/Info.plist
-      CODE_SIGN_ENTITLEMENTS: Still/Still.entitlements
+      PRODUCT_BUNDLE_IDENTIFIER: com.madgooze.fityoub
+      PRODUCT_NAME: Fityoub Scale
+      CODE_SIGN_STYLE: Automatic
+      DEVELOPMENT_TEAM: 3PDJ9Z7PV6
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      INFOPLIST_FILE: Fityoub/Info.plist
+      CODE_SIGN_ENTITLEMENTS: Fityoub/Fityoub.entitlements
       GENERATE_INFOPLIST_FILE: NO
       TARGETED_DEVICE_FAMILY: "1"
       CURRENT_PROJECT_VERSION: 1
       MARKETING_VERSION: 1.0
-    preBuildScripts:
-      - name: Copy web app
-        basedOnDependencyAnalysis: false
-        script: |
-          set -euo pipefail
-          DEST="${SRCROOT}/Still/web"
-          rm -rf "$DEST"
-          mkdir -p "$DEST"
-          rsync -a \
-            --exclude '*.test.mjs' \
-            --exclude server.mjs \
-            --exclude package.json \
-            --exclude node_modules \
-            "${SRCROOT}/../web/" "$DEST/"
-    resources:
-      - path: Still/web
-        type: folder
+    resources: []

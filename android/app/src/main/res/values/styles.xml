@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="App" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="android:statusBarColor">#d5e3e4</item>
-        <item name="android:navigationBarColor">#d5e3e4</item>
-        <item name="android:windowBackground">#d5e3e4</item>
+    <style name="App" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <style name="MetricRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
     </style>
 </resources>

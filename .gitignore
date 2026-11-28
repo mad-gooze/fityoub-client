@@ -8,7 +8,6 @@ android/app/build/
 android/app/src/main/assets/
 android/local.properties
 
-ios/Still/web/
 ios/**/xcuserdata/
 ios/DerivedData/
 *.xcuserstate
