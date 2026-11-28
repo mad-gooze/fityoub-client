@@ -1,0 +1,43 @@
+name: Still
+options:
+  bundleIdPrefix: app.still
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  SWIFT_VERSION: "5.0"
+  TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Still:
+    type: application
+    platform: iOS
+    sources:
+      - path: Still
+        excludes:
+          - web
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: app.still.scale
+      PRODUCT_NAME: Still
+      INFOPLIST_FILE: Still/Info.plist
+      CODE_SIGN_ENTITLEMENTS: Still/Still.entitlements
+      GENERATE_INFOPLIST_FILE: NO
+      TARGETED_DEVICE_FAMILY: "1"
+      CURRENT_PROJECT_VERSION: 1
+      MARKETING_VERSION: 1.0
+    preBuildScripts:
+      - name: Copy web app
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          DEST="${SRCROOT}/Still/web"
+          rm -rf "$DEST"
+          mkdir -p "$DEST"
+          rsync -a \
+            --exclude '*.test.mjs' \
+            --exclude server.mjs \
+            --exclude package.json \
+            --exclude node_modules \
+            "${SRCROOT}/../web/" "$DEST/"
+    resources:
+      - path: Still/web
+        type: folder

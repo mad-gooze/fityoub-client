@@ -1,0 +1,14 @@
+.DS_Store
+Fityoub.apk
+
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+android/local.properties
+
+ios/Still/web/
+ios/**/xcuserdata/
+ios/DerivedData/
+*.xcuserstate
