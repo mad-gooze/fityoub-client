@@ -2,7 +2,6 @@ package com.madgooze.fityoub
 
 import android.app.Activity
 import android.content.IntentSender
-import android.util.Log
 import com.google.android.gms.auth.GoogleAuthUtil
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
@@ -20,7 +19,7 @@ data class HealthAccount(
     val lastWeightKg: Double?,
 )
 
-class GoogleHealth(private val activity: Activity, private val sha1: String) {
+class GoogleHealth(private val activity: Activity) {
     fun authorize(onToken: (String?, String?) -> Unit, onResolution: (IntentSender) -> Unit) {
         val request = AuthorizationRequest.builder()
             .setRequestedScopes(SCOPES.map { Scope(it) })
@@ -33,7 +32,7 @@ class GoogleHealth(private val activity: Activity, private val sha1: String) {
                 } else if (!result.accessToken.isNullOrBlank()) {
                     onToken(result.accessToken, null)
                 } else {
-                    onToken(null, consentHint())
+                    onToken(null, "Google Health access was not granted.")
                 }
             }
             .addOnFailureListener { error ->
@@ -67,23 +66,16 @@ class GoogleHealth(private val activity: Activity, private val sha1: String) {
         )
     }
 
-    fun upload(
-        token: String,
-        kg: Double,
-        fatPercent: Double?,
-        musclePercent: Double?,
-        waterPercent: Double?,
-        at: String,
-    ) {
-        val notes = buildList {
-            if (fatPercent != null && fatPercent in 0.0..100.0) {
-                add("Lean body mass ${"%.1f".format(kg * (1 - fatPercent / 100.0))} kg")
-            }
-            if (musclePercent != null) add("Muscle ${percent(musclePercent)}")
-            if (waterPercent != null) add("Water ${percent(waterPercent)}")
-        }.joinToString(". ").ifBlank { "Fityoub Scale" }
+    fun uploadWeight(token: String, kg: Double, body: BodyComposition.Reading?, at: String) {
+        val notes = body?.let {
+            "Lean body mass ${"%.1f".format(kg * (1 - it.fatPercent / 100.0))} kg. " +
+                "Muscle ${percent(it.musclePercent)}. Water ${percent(it.waterPercent)}"
+        } ?: "Fityoub Scale"
         post(token, "weight", weightBody(kg, at, notes))
-        if (fatPercent != null && fatPercent in 0.0..100.0) post(token, "body-fat", fatBody(fatPercent, at))
+    }
+
+    fun uploadFat(token: String, fatPercent: Double, at: String) {
+        post(token, "body-fat", fatBody(fatPercent, at))
     }
 
     private fun latestNumber(
@@ -156,6 +148,9 @@ class GoogleHealth(private val activity: Activity, private val sha1: String) {
             current = request("GET", "https://health.googleapis.com/v4/${current.getString("name")}", token, null)
             tries += 1
         }
+        if (!current.optBoolean("done", true)) {
+            throw IllegalStateException("Google Health did not confirm the save. Check your records before retrying.")
+        }
         if (current.has("error")) {
             throw IllegalStateException(explain(current.getJSONObject("error").optString("message", "Google Health did not save this.")))
         }
@@ -183,7 +178,6 @@ class GoogleHealth(private val activity: Activity, private val sha1: String) {
             ?.readText()
             .orEmpty()
         if (code !in 200..299) {
-            Log.e("GoogleHealth", "$code $url $text")
             val message = runCatching { JSONObject(text).getJSONObject("error").getString("message") }.getOrNull()
             throw IllegalStateException(explain(message ?: "Google Health refused the request ($code)."))
         }
@@ -196,13 +190,9 @@ class GoogleHealth(private val activity: Activity, private val sha1: String) {
             return "Open the Google Health app and finish its profile, then try again."
         }
         if (message.contains("scope", ignoreCase = true) || message.contains("accessNotConfigured", ignoreCase = true) || message.contains("disabled", ignoreCase = true)) {
-            return "$message ${consentHint()}"
+            return "Google Health did not authorize this request. Access depends on Google’s approval and your account."
         }
         return message
-    }
-
-    private fun consentHint(): String {
-        return "In Google Cloud, enable the Google Health API, add the health metrics read and write scopes plus the profile read scope, add your account as a test user, and create an Android OAuth client for com.madgooze.fityoub with SHA-1 $sha1."
     }
 
     private fun percent(value: Double): String = "%.1f%%".format(value)

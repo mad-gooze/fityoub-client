@@ -11,15 +11,20 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.View
+import android.text.InputType
+import android.widget.ArrayAdapter
+import android.widget.LinearLayout
+import android.widget.Spinner
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.MaterialColors
-import java.security.MessageDigest
 import java.time.Instant
 import java.util.Locale
 
@@ -30,16 +35,16 @@ class MainActivity : AppCompatActivity() {
     private var account: HealthAccount? = null
     private var token: String? = null
     private var session: ScaleSession? = null
-    private var signedIn = false
+    private var connectingGoogle = false
     private var promptShown = false
     private var discardedStale = false
     private var uploading = false
-    private var saved = false
-    private var male: Boolean? = null
-    private var caucasian: Boolean? = null
-    private var measuring = false
+    private lateinit var profile: ScaleProfile
+    private var measurement: Measurement? = null
     private var reading: BodyComposition.Reading? = null
     private var measuredAt: String? = null
+    private lateinit var sessionProfile: ScaleProfile
+    private var autoConnectAfterBluetooth = false
     private var armed = true
     private var celebrated = false
     private var reconnecting = false
@@ -48,8 +53,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var healthAgeView: TextView
     private lateinit var healthHeightView: TextView
     private lateinit var healthWeightView: TextView
-    private lateinit var sexGroup: MaterialButtonToggleGroup
-    private lateinit var peopleGroup: MaterialButtonToggleGroup
+    private lateinit var googleButton: MaterialButton
+    private lateinit var googleStatus: TextView
     private lateinit var statusView: TextView
     private lateinit var weightView: TextView
     private lateinit var fatView: TextView
@@ -61,7 +66,8 @@ class MainActivity : AppCompatActivity() {
 
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         if (grants.values.all { it }) scale.connect()
-        else showStatus("Allow Bluetooth to find the scale.", true)
+        else showStatus("Allow Bluetooth in app settings to find the scale.", true)
+        autoConnectGoogle()
     }
 
     private val googleSignIn = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
@@ -85,14 +91,11 @@ class MainActivity : AppCompatActivity() {
         healthAgeView = findViewById(R.id.healthAge)
         healthHeightView = findViewById(R.id.healthHeight)
         healthWeightView = findViewById(R.id.healthWeight)
-        sexGroup = findViewById(R.id.sexGroup)
-        sexGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (isChecked) applySex(checkedId == R.id.sexMale)
-        }
-        peopleGroup = findViewById(R.id.peopleGroup)
-        peopleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (isChecked) applyPeople(checkedId == R.id.peopleCaucasian)
-        }
+        profile = loadProfile()
+        googleStatus = findViewById(R.id.googleStatus)
+        googleButton = findViewById(R.id.connectGoogleHealth)
+        googleButton.setOnClickListener { signIn() }
+        findViewById<MaterialButton>(R.id.editProfile).setOnClickListener { editProfile() }
         statusView = findViewById(R.id.status)
         weightView = findViewById(R.id.weight)
         fatView = findViewById(R.id.fat)
@@ -101,39 +104,51 @@ class MainActivity : AppCompatActivity() {
         heartView = findViewById(R.id.heart)
         uploadButton = findViewById(R.id.upload)
         retryButton = findViewById(R.id.retry)
-        retryButton.setOnClickListener { signIn() }
+        retryButton.setOnClickListener { connectScale() }
         uploadButton.setOnClickListener { upload() }
 
         scale = ScaleBluetooth(this)
-        google = GoogleHealth(this, signingSha1())
+        google = GoogleHealth(this)
         scale.onPacket = { bytes -> onPacket(bytes) }
         scale.onDisconnect = { scheduleReconnect() }
         scale.onStatus = { text, failed ->
-            if (signedIn) showStatus(text, failed)
-            if (failed && signedIn && text.startsWith("No ")) main.postDelayed({ connectScale() }, 1000)
+            showStatus(text, failed)
+            if (failed && text.startsWith("No ")) scheduleReconnect()
         }
-        signIn()
+        resetScaleSession()
+        main.post(tick)
+        autoConnectAfterBluetooth = savedInstanceState == null
+        connectScale()
     }
 
     override fun onDestroy() {
-        main.removeCallbacks(tick)
+        main.removeCallbacksAndMessages(null)
+        scale.close()
         super.onDestroy()
     }
 
+    private fun autoConnectGoogle() {
+        if (!autoConnectAfterBluetooth) return
+        autoConnectAfterBluetooth = false
+        signIn()
+    }
+
     private fun signIn() {
-        signedIn = false
-        measuring = false
+        if (connectingGoogle || uploading) return
+        connectingGoogle = true
+        googleButton.isEnabled = false
+        updateUploadButton()
         promptShown = false
         discardedStale = false
-        sexGroup.visibility = View.GONE
-        peopleGroup.visibility = View.GONE
-        retryButton.visibility = android.view.View.GONE
-        showStatus("Signing in to Google Health", false)
+        showGoogleStatus("Connecting to Google Health…")
         requestAccess(afterSheet = false)
     }
 
     private fun recoverSignIn() {
-        showStatus("Checking Google Health access", false)
+        connectingGoogle = true
+        googleButton.isEnabled = false
+        updateUploadButton()
+        showGoogleStatus("Checking Google Health access…")
         requestAccess(afterSheet = true)
     }
 
@@ -141,13 +156,12 @@ class MainActivity : AppCompatActivity() {
         google.authorize(
             onToken = { access, error ->
                 if (access == null) {
-                    showStatus(error ?: "Google sign-in failed.", true)
+                    finishSignIn(error ?: "Google sign-in failed.")
                 } else {
-                    token = access
                     Thread {
                         try {
                             val loaded = google.loadAccount(access)
-                            runOnUiThread { signedIn(loaded) }
+                            runOnUiThread { connectedGoogle(access, loaded) }
                         } catch (error: Exception) {
                             val message = error.message.orEmpty()
                             val stale = message.contains("invalid authentication", ignoreCase = true) ||
@@ -160,7 +174,7 @@ class MainActivity : AppCompatActivity() {
                                     requestAccess(afterSheet = false)
                                 }
                             } else {
-                                runOnUiThread { showStatus(message.ifBlank { "Google Health did not return your data." }, true) }
+                                runOnUiThread { finishSignIn(message.ifBlank { "Google Health did not return your data." }) }
                             }
                         }
                     }.start()
@@ -168,7 +182,7 @@ class MainActivity : AppCompatActivity() {
             },
             onResolution = { sender ->
                 if (afterSheet || promptShown) {
-                    showStatus("The Google account sheet was closed before access was granted.", true)
+                    finishSignIn("Google Health access was not granted.")
                 } else {
                     promptShown = true
                     googleSignIn.launch(androidx.activity.result.IntentSenderRequest.Builder(sender).build())
@@ -177,79 +191,113 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun signedIn(loaded: HealthAccount) {
+    private fun connectedGoogle(access: String, loaded: HealthAccount) {
+        token = access
         account = loaded
-        signedIn = true
+        if (session?.liveKg == null) resetScaleSession()
         showHealth(loaded)
+        finishSignIn(null)
+    }
+
+    private fun finishSignIn(error: String?) {
+        connectingGoogle = false
+        googleButton.isEnabled = true
+        googleButton.text = if (token == null) "Connect Google Health" else "Reconnect Google Health"
+        showGoogleStatus(error ?: "Connected to Google Health.", error != null)
+        updateUploadButton()
+    }
+
+    private fun loadProfile(): ScaleProfile {
         val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        male = when (prefs.getString(SEX, null)) {
-            "male" -> true
-            "female" -> false
-            else -> null
-        }
-        caucasian = when (prefs.getString(PEOPLE, null)) {
-            "caucasian" -> true
-            "asian" -> false
-            else -> null
-        }
-        sexGroup.visibility = View.VISIBLE
-        peopleGroup.visibility = View.VISIBLE
-        when (male) {
-            true -> sexGroup.check(R.id.sexMale)
-            false -> sexGroup.check(R.id.sexFemale)
-            null -> Unit
-        }
-        when (caucasian) {
-            true -> peopleGroup.check(R.id.peopleCaucasian)
-            false -> peopleGroup.check(R.id.peopleAsian)
-            null -> Unit
-        }
-        if (male == null || caucasian == null) {
-            showStatus("Choose sex and people, then step on the scale.", false)
-        }
+        return ScaleProfile(
+            prefs.getInt("age", 0).takeIf { it in 12..94 },
+            prefs.getInt("heightCm", 0).takeIf { it in 120..220 },
+            when (prefs.getString(SEX, null)) { "male" -> true; "female" -> false; else -> null },
+            when (prefs.getString(PEOPLE, null)) { "caucasian" -> true; "asian" -> false; else -> null },
+        )
     }
 
-    private fun applySex(chosenMale: Boolean) {
-        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(SEX, if (chosenMale) "male" else "female")
-            .apply()
-        male = chosenMale
-        if (caucasian == null) {
-            showStatus("Choose sex and people, then step on the scale.", false)
-            return
-        }
-        beginMeasuring(chosenMale)
-    }
+    private fun effectiveProfile(): ScaleProfile = profile.copy(
+        age = profile.age ?: account?.age?.takeIf { it in 12..94 },
+        heightCm = profile.heightCm ?: account?.heightCm?.takeIf { it in 120..220 },
+    )
 
-    private fun applyPeople(chosenCaucasian: Boolean) {
-        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(PEOPLE, if (chosenCaucasian) "caucasian" else "asian")
-            .apply()
-        caucasian = chosenCaucasian
-        if (session != null) {
-            refreshBody(session ?: return)
-            return
+    private fun editProfile() {
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val padding = (24 * resources.displayMetrics.density).toInt()
+            setPadding(padding, 0, padding, 0)
         }
-        val chosenMale = male ?: run {
-            showStatus("Choose sex and people, then step on the scale.", false)
-            return
+        fun number(label: String, value: Int?): TextInputEditText {
+            val field = TextInputLayout(this).apply { hint = label }
+            val input = TextInputEditText(field.context).apply {
+                inputType = InputType.TYPE_CLASS_NUMBER
+                setText(value?.toString().orEmpty())
+            }
+            field.addView(input)
+            form.addView(field)
+            return input
         }
-        beginMeasuring(chosenMale)
-    }
-
-    private fun beginMeasuring(chosenMale: Boolean) {
-        val loaded = account ?: return
-        session = ScaleSession(chosenMale, loaded.heightCm ?: 170, loaded.age ?: 30)
-        reading = null
-        fatView.text = "Body fat    —"
-        muscleView.text = "Muscle    —"
-        waterView.text = "Water    —"
-        showStatus("Step on the scale.", false)
-        if (measuring) return
-        measuring = true
-        main.removeCallbacks(tick)
-        main.post(tick)
-        connectScale()
+        fun selector(label: String, first: String, second: String, value: Boolean?): Spinner {
+            form.addView(TextView(this).apply { text = label })
+            return Spinner(this).apply {
+                contentDescription = label
+                adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, listOf("Not set", first, second))
+                setSelection(when (value) { true -> 1; false -> 2; null -> 0 })
+                form.addView(this)
+            }
+        }
+        val suggested = effectiveProfile()
+        val age = number("Age (years)", suggested.age)
+        val height = number("Height (cm)", suggested.heightCm)
+        val sex = selector("Sex used by the formula", "Male", "Female", profile.male)
+        val people = selector("Body composition formula", "Caucasian", "Asian", profile.caucasian)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Body composition profile")
+            .setView(android.widget.ScrollView(this).apply { addView(form) })
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Save", null)
+        val loaded = account
+        if (loaded?.age != null || loaded?.heightCm != null) {
+            dialog.setNeutralButton("Use Google profile", null)
+        }
+        val shown = dialog.show()
+        shown.getButton(android.content.DialogInterface.BUTTON_NEUTRAL)?.setOnClickListener {
+            loaded?.age?.takeIf { it in 12..94 }?.let { age.setText(it.toString()) }
+            loaded?.heightCm?.takeIf { it in 120..220 }?.let { height.setText(it.toString()) }
+        }
+        shown.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            val ageValue = age.text.toString().toIntOrNull()
+            val heightValue = height.text.toString().toIntOrNull()
+            if (!age.text.isNullOrBlank() && (ageValue == null || ageValue !in 12..94)) {
+                age.error = "Enter an age from 12 to 94 or leave it blank."
+                return@setOnClickListener
+            }
+            if (!height.text.isNullOrBlank() && (heightValue == null || heightValue !in 120..220)) {
+                height.error = "Enter a height from 120 to 220 cm or leave it blank."
+                return@setOnClickListener
+            }
+            fun selected(spinner: Spinner): Boolean? = when (spinner.selectedItemPosition) { 1 -> true; 2 -> false; else -> null }
+            val updated = ScaleProfile(
+                if (profile.age == null && ageValue == suggested.age) null else ageValue,
+                if (profile.heightCm == null && heightValue == suggested.heightCm) null else heightValue,
+                selected(sex),
+                selected(people),
+            )
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putInt("age", updated.age ?: 0)
+                .putInt("heightCm", updated.heightCm ?: 0)
+                .putString(SEX, updated.male?.let { if (it) "male" else "female" })
+                .putString(PEOPLE, updated.caucasian?.let { if (it) "caucasian" else "asian" })
+                .apply()
+            if (updated != profile) {
+                profile = updated
+                if (session?.liveKg == null) {
+                    resetScaleSession()
+                }
+            }
+            shown.dismiss()
+        }
     }
 
     private fun showHealth(loaded: HealthAccount) {
@@ -261,46 +309,60 @@ class MainActivity : AppCompatActivity() {
 
     private fun onPacket(bytes: ByteArray) {
         val current = session ?: return
+        val hadWeight = current.lockedKg != null
         current.ingest(bytes).forEach { scale.write(it) }
-        if (current.lockedKg == null) {
-            armed = true
-        } else if (armed) {
+        if (current.lockedKg == null && hadWeight) {
+            if (sessionProfile != effectiveProfile()) resetScaleSession() else armed = true
+            showStatus("Step on the scale.", false)
+            return
+        }
+        val lockedKg = current.lockedKg
+        if (armed && lockedKg != null) {
             armed = false
-            saved = false
+            measurement = null
             reading = null
             celebrated = false
             measuredAt = null
             heartView.text = "Heart rate    —"
-            uploadButton.text = "Upload to Google Health"
         }
         val kg = current.lockedKg ?: current.liveKg
         if (kg != null) weightView.text = "${one(kg)} kg"
-        heartView.text = current.heart?.let { "Heart rate    $it bpm" } ?: if (armed) "Heart rate    —" else heartView.text
-        refreshBody(current)
-        if (measuredAt == null && (current.done || reading != null)) measuredAt = Instant.now().toString()
-        val ready = canUpload(current)
+        current.heart?.let { heartView.text = "Heart rate    $it bpm" }
+        if (lockedKg != null) {
+            refreshBody(current)
+            val at = measuredAt ?: Instant.now().toString().also { measuredAt = it }
+            if (current.done || current.stable && (!current.fatRequested || current.impedance.complete())) {
+                val latest = measurement
+                if (latest == null || !latest.uploadStarted && latest.kg != lockedKg) {
+                    measurement = Measurement(lockedKg, at, reading)
+                } else if (!latest.uploadStarted) {
+                    latest.body = reading
+                }
+            }
+        }
         if (!celebrated && (reading != null && current.impedance.complete() || current.done && !current.fatRequested)) {
             celebrated = true
             vibrate()
         }
-        uploadButton.isEnabled = ready
-        if (!uploading && current.lockedKg == null) showStatus("Step on the scale.", false)
-        else if (!saved && !uploading) showStatus(if (ready) "Measurement complete." else "Measuring.", false)
+        updateUploadButton()
+        if (kg != null) showStatus(if (measurement != null) "Measurement ready." else "Measuring…", false)
+    }
+
+    private fun resetScaleSession() {
+        sessionProfile = effectiveProfile()
+        session = sessionProfile.newSession()
+        armed = true
+        celebrated = false
     }
 
     private fun scheduleReconnect() {
-        if (!signedIn || reconnecting) return
+        if (reconnecting || isDestroyed) return
         reconnecting = true
         main.postDelayed({
             reconnecting = false
-            if (!signedIn) return@postDelayed
-            val sex = male ?: return@postDelayed
-            val loaded = account ?: return@postDelayed
-            session = ScaleSession(sex, loaded.heightCm ?: 170, loaded.age ?: 30)
-            armed = true
-            celebrated = false
+            resetScaleSession()
             connectScale()
-        }, 800)
+        }, 1000)
     }
 
     private fun vibrate() {
@@ -319,52 +381,51 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshBody(current: ScaleSession) {
-        val sex = male
-        val people = caucasian
-        val profile = account
-        val held = current.lockedKg
-        if (sex != null && people != null && profile?.age != null && profile.heightCm != null && held != null && current.impedance.complete()) {
-            reading = BodyComposition.read(held, profile.age, profile.heightCm, sex, people, current.impedance)
-        }
-        val body = reading
+        val body = sessionProfile.estimate(current)
+        reading = body
         fatView.text = body?.let { "Body fat    ${one(it.fatPercent)}%" } ?: "Body fat    —"
         muscleView.text = body?.let { "Muscle    ${one(it.musclePercent)}%" } ?: "Muscle    —"
         waterView.text = body?.let { "Water    ${one(it.waterPercent)}%" } ?: "Water    —"
     }
 
-    private fun canUpload(current: ScaleSession): Boolean {
-        val kg = current.lockedKg ?: return false
-        if (kg < 1 || uploading || saved) return false
-        if (current.fatRequested && !current.impedance.complete() && !current.fatAcked) return false
-        return current.done || current.stable
+    private fun updateUploadButton() {
+        val latest = measurement
+        uploadButton.visibility = if (token != null) View.VISIBLE else View.GONE
+        uploadButton.isEnabled = latest != null && !latest.saved && !uploading && !connectingGoogle
+        uploadButton.text = if (latest?.saved == true) "Saved to Google Health" else "Save to Google Health"
     }
 
     private fun upload() {
         val access = token ?: return
-        val current = session ?: return
-        val kg = current.lockedKg ?: return
+        val latest = measurement ?: return
+        if (latest.saved || uploading || connectingGoogle) return
+        latest.uploadStarted = true
         uploading = true
-        uploadButton.isEnabled = false
-        showStatus("Uploading to Google Health.", false)
-        val at = measuredAt ?: Instant.now().toString()
-        val body = reading
+        updateUploadButton()
+        showGoogleStatus("Saving to Google Health…")
+        val body = latest.body
         Thread {
-            try {
-                google.upload(access, kg, body?.fatPercent, body?.musclePercent, body?.waterPercent, at)
-                runOnUiThread {
-                    saved = true
-                    uploading = false
-                    uploadButton.text = "Saved"
-                    showStatus("Saved to Google Health.", false)
+            val error = runCatching {
+                if (!latest.weightSaved) {
+                    google.uploadWeight(access, latest.kg, body, latest.at)
+                    latest.weightSaved = true
                 }
-            } catch (error: Exception) {
-                runOnUiThread {
-                    uploading = false
-                    uploadButton.isEnabled = true
-                    showStatus(error.message ?: "Google Health did not save this.", true)
-                }
+                body?.let { google.uploadFat(access, it.fatPercent, latest.at) }
+            }.exceptionOrNull()
+            runOnUiThread {
+                uploading = false
+                latest.saved = error == null
+                updateUploadButton()
+                val prefix = if (latest.weightSaved && error != null) "Weight saved. Body fat was not confirmed. " else ""
+                showGoogleStatus(if (error == null) "Saved to Google Health." else prefix + (error.message ?: "Could not save to Google Health."), error != null)
             }
         }.start()
+    }
+
+    private class Measurement(val kg: Double, val at: String, var body: BodyComposition.Reading?) {
+        var uploadStarted = false
+        var weightSaved = false
+        var saved = false
     }
 
     @SuppressLint("MissingPermission")
@@ -377,8 +438,12 @@ class MainActivity : AppCompatActivity() {
         val missing = needed.filter {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
-        if (missing.isEmpty()) scale.connect()
-        else permissions.launch(missing.toTypedArray())
+        if (missing.isEmpty()) {
+            scale.connect()
+            autoConnectGoogle()
+        } else {
+            permissions.launch(missing.toTypedArray())
+        }
     }
 
     private fun showStatus(text: String, failed: Boolean) {
@@ -389,21 +454,16 @@ class MainActivity : AppCompatActivity() {
             MaterialColors.getColor(statusView, com.google.android.material.R.attr.colorOnSurface)
         }
         statusView.setTextColor(color)
-        retryButton.visibility = if (failed && !signedIn) android.view.View.VISIBLE else android.view.View.GONE
+        retryButton.visibility = if (failed) View.VISIBLE else View.GONE
+    }
+
+    private fun showGoogleStatus(text: String, failed: Boolean = false) {
+        googleStatus.text = text
+        val attr = if (failed) com.google.android.material.R.attr.colorError else com.google.android.material.R.attr.colorOnSurface
+        googleStatus.setTextColor(MaterialColors.getColor(googleStatus, attr))
     }
 
     private fun one(value: Double): String = String.format(Locale.getDefault(), "%.1f", value)
-
-    private fun signingSha1(): String {
-        val info = if (Build.VERSION.SDK_INT >= 28) {
-            packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-        } else {
-            return ""
-        }
-        val cert = info.signingInfo?.apkContentsSigners?.firstOrNull() ?: return ""
-        val digest = MessageDigest.getInstance("SHA-1").digest(cert.toByteArray())
-        return digest.joinToString(":") { "%02X".format(it) }
-    }
 
     companion object {
         private const val PREFS = "fityoub"

@@ -25,10 +25,82 @@
             android:paddingHorizontal="20dp"
             android:paddingBottom="12dp">
 
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Step on the scale."
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+            <TextView
+                android:id="@+id/weight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="—"
+                android:textAppearance="?attr/textAppearanceDisplayMedium" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Weight"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.divider.MaterialDivider
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp" />
+
+            <TextView
+                android:id="@+id/fat"
+                style="@style/MetricRow"
+                android:text="Body fat    —" />
+
+            <TextView
+                android:id="@+id/muscle"
+                style="@style/MetricRow"
+                android:text="Muscle    —" />
+
+            <TextView
+                android:id="@+id/water"
+                style="@style/MetricRow"
+                android:text="Water    —" />
+
+            <TextView
+                android:id="@+id/heart"
+                style="@style/MetricRow"
+                android:text="Heart rate    —" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/editProfile"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Body composition profile" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/connectGoogleHealth"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Connect Google Health" />
+
+            <TextView
+                android:id="@+id/googleStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="?attr/textAppearanceBodyMedium" />
+
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/healthCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:visibility="gone"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="20dp"
@@ -120,104 +192,6 @@
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/sexGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:visibility="gone"
-                app:singleSelection="true">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/sexFemale"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Female" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/sexMale"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Male" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
-
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/peopleGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:visibility="gone"
-                app:singleSelection="true">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/peopleCaucasian"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Caucasian" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/peopleAsian"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Asian" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
-
-            <TextView
-                android:id="@+id/status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Signing in to Google Health"
-                android:textAppearance="?attr/textAppearanceBodyLarge" />
-
-            <TextView
-                android:id="@+id/weight"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="—"
-                android:textAppearance="?attr/textAppearanceDisplayMedium" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Weight"
-                android:textAppearance="?attr/textAppearanceTitleSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-
-            <com.google.android.material.divider.MaterialDivider
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp" />
-
-            <TextView
-                android:id="@+id/fat"
-                style="@style/MetricRow"
-                android:text="Body fat    —" />
-
-            <TextView
-                android:id="@+id/muscle"
-                style="@style/MetricRow"
-                android:text="Muscle    —" />
-
-            <TextView
-                android:id="@+id/water"
-                style="@style/MetricRow"
-                android:text="Water    —" />
-
-            <TextView
-                android:id="@+id/heart"
-                style="@style/MetricRow"
-                android:text="Heart rate    —" />
         </LinearLayout>
     </ScrollView>
 
@@ -228,7 +202,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="20dp"
         android:layout_marginBottom="8dp"
-        android:text="Try again"
+        android:text="Retry Bluetooth"
         android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton
@@ -238,5 +212,6 @@
         android:layout_marginHorizontal="20dp"
         android:layout_marginBottom="20dp"
         android:enabled="false"
-        android:text="Upload to Google Health" />
+        android:visibility="gone"
+        android:text="Save to Google Health" />
 </LinearLayout>

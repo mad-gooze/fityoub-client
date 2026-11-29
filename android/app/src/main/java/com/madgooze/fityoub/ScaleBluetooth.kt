@@ -70,6 +70,17 @@ class ScaleBluetooth(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission")
+    fun close() {
+        main.removeCallbacksAndMessages(null)
+        stopScanner()
+        gatt?.close()
+        gatt = null
+        writeChar = null
+        queue.clear()
+        writing = false
+    }
+
+    @SuppressLint("MissingPermission")
     fun write(bytes: ByteArray) {
         queue.add(bytes)
         pump()
