@@ -1,5 +1,16 @@
 .DS_Store
-Fityoub.apk
+*.apk
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+*.p8
+.env
+.env.*
 
 android/.gradle/
 android/.kotlin/
