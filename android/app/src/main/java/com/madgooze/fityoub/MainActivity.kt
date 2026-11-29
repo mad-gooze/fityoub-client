@@ -11,7 +11,6 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.View
-import android.text.InputType
 import android.widget.ArrayAdapter
 import android.widget.LinearLayout
 import android.widget.Spinner
@@ -21,8 +20,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.MaterialColors
 import java.time.Instant
@@ -53,7 +50,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var healthAgeView: TextView
     private lateinit var healthHeightView: TextView
     private lateinit var healthWeightView: TextView
-    private lateinit var googleButton: MaterialButton
     private lateinit var googleStatus: TextView
     private lateinit var statusView: TextView
     private lateinit var weightView: TextView
@@ -93,8 +89,6 @@ class MainActivity : AppCompatActivity() {
         healthWeightView = findViewById(R.id.healthWeight)
         profile = loadProfile()
         googleStatus = findViewById(R.id.googleStatus)
-        googleButton = findViewById(R.id.connectGoogleHealth)
-        googleButton.setOnClickListener { signIn() }
         findViewById<MaterialButton>(R.id.editProfile).setOnClickListener { editProfile() }
         statusView = findViewById(R.id.status)
         weightView = findViewById(R.id.weight)
@@ -136,7 +130,6 @@ class MainActivity : AppCompatActivity() {
     private fun signIn() {
         if (connectingGoogle || uploading) return
         connectingGoogle = true
-        googleButton.isEnabled = false
         updateUploadButton()
         promptShown = false
         discardedStale = false
@@ -146,7 +139,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun recoverSignIn() {
         connectingGoogle = true
-        googleButton.isEnabled = false
         updateUploadButton()
         showGoogleStatus("Checking Google Health access…")
         requestAccess(afterSheet = true)
@@ -201,25 +193,23 @@ class MainActivity : AppCompatActivity() {
 
     private fun finishSignIn(error: String?) {
         connectingGoogle = false
-        googleButton.isEnabled = true
-        googleButton.text = if (token == null) "Connect Google Health" else "Reconnect Google Health"
-        showGoogleStatus(error ?: "Connected to Google Health.", error != null)
+        showGoogleStatus(if (error == null) "Connected to Google Health." else "$error Reopen the app to try again.", error != null)
         updateUploadButton()
     }
 
     private fun loadProfile(): ScaleProfile {
         val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         return ScaleProfile(
-            prefs.getInt("age", 0).takeIf { it in 12..94 },
-            prefs.getInt("heightCm", 0).takeIf { it in 120..220 },
+            null,
+            null,
             when (prefs.getString(SEX, null)) { "male" -> true; "female" -> false; else -> null },
             when (prefs.getString(PEOPLE, null)) { "caucasian" -> true; "asian" -> false; else -> null },
         )
     }
 
     private fun effectiveProfile(): ScaleProfile = profile.copy(
-        age = profile.age ?: account?.age?.takeIf { it in 12..94 },
-        heightCm = profile.heightCm ?: account?.heightCm?.takeIf { it in 120..220 },
+        age = account?.age?.takeIf { it in 12..94 },
+        heightCm = account?.heightCm?.takeIf { it in 120..220 },
     )
 
     private fun editProfile() {
@@ -227,16 +217,6 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             val padding = (24 * resources.displayMetrics.density).toInt()
             setPadding(padding, 0, padding, 0)
-        }
-        fun number(label: String, value: Int?): TextInputEditText {
-            val field = TextInputLayout(this).apply { hint = label }
-            val input = TextInputEditText(field.context).apply {
-                inputType = InputType.TYPE_CLASS_NUMBER
-                setText(value?.toString().orEmpty())
-            }
-            field.addView(input)
-            form.addView(field)
-            return input
         }
         fun selector(label: String, first: String, second: String, value: Boolean?): Spinner {
             form.addView(TextView(this).apply { text = label })
@@ -247,57 +227,30 @@ class MainActivity : AppCompatActivity() {
                 form.addView(this)
             }
         }
-        val suggested = effectiveProfile()
-        val age = number("Age (years)", suggested.age)
-        val height = number("Height (cm)", suggested.heightCm)
         val sex = selector("Sex used by the formula", "Male", "Female", profile.male)
         val people = selector("Body composition formula", "Caucasian", "Asian", profile.caucasian)
-        val dialog = MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Body composition profile")
+            .setMessage("Age and height are read from Google Health. Set them there to enable body composition estimates.")
             .setView(android.widget.ScrollView(this).apply { addView(form) })
             .setNegativeButton("Cancel", null)
-            .setPositiveButton("Save", null)
-        val loaded = account
-        if (loaded?.age != null || loaded?.heightCm != null) {
-            dialog.setNeutralButton("Use Google profile", null)
-        }
-        val shown = dialog.show()
-        shown.getButton(android.content.DialogInterface.BUTTON_NEUTRAL)?.setOnClickListener {
-            loaded?.age?.takeIf { it in 12..94 }?.let { age.setText(it.toString()) }
-            loaded?.heightCm?.takeIf { it in 120..220 }?.let { height.setText(it.toString()) }
-        }
-        shown.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-            val ageValue = age.text.toString().toIntOrNull()
-            val heightValue = height.text.toString().toIntOrNull()
-            if (!age.text.isNullOrBlank() && (ageValue == null || ageValue !in 12..94)) {
-                age.error = "Enter an age from 12 to 94 or leave it blank."
-                return@setOnClickListener
-            }
-            if (!height.text.isNullOrBlank() && (heightValue == null || heightValue !in 120..220)) {
-                height.error = "Enter a height from 120 to 220 cm or leave it blank."
-                return@setOnClickListener
-            }
-            fun selected(spinner: Spinner): Boolean? = when (spinner.selectedItemPosition) { 1 -> true; 2 -> false; else -> null }
-            val updated = ScaleProfile(
-                if (profile.age == null && ageValue == suggested.age) null else ageValue,
-                if (profile.heightCm == null && heightValue == suggested.heightCm) null else heightValue,
-                selected(sex),
-                selected(people),
-            )
-            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putInt("age", updated.age ?: 0)
-                .putInt("heightCm", updated.heightCm ?: 0)
-                .putString(SEX, updated.male?.let { if (it) "male" else "female" })
-                .putString(PEOPLE, updated.caucasian?.let { if (it) "caucasian" else "asian" })
-                .apply()
-            if (updated != profile) {
-                profile = updated
-                if (session?.liveKg == null) {
-                    resetScaleSession()
+            .setPositiveButton("Save") { _, _ ->
+                fun selected(spinner: Spinner): Boolean? = when (spinner.selectedItemPosition) {
+                    1 -> true
+                    2 -> false
+                    else -> null
+                }
+                val updated = profile.copy(male = selected(sex), caucasian = selected(people))
+                getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                    .putString(SEX, updated.male?.let { if (it) "male" else "female" })
+                    .putString(PEOPLE, updated.caucasian?.let { if (it) "caucasian" else "asian" })
+                    .apply()
+                if (updated != profile) {
+                    profile = updated
+                    if (session?.liveKg == null) resetScaleSession()
                 }
             }
-            shown.dismiss()
-        }
+            .show()
     }
 
     private fun showHealth(loaded: HealthAccount) {

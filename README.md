@@ -18,8 +18,8 @@ An independent Android and iPhone app for compatible IVCONN Bluetooth scales. It
 
 1. Download and open the APK. If Android asks, allow installation from the app you used to open it.
 2. Turn on Bluetooth, grant the requested permission, and step on the scale. **No Google account is needed to weigh.**
-3. For body composition, open **Body composition profile** and set your sex and preferred formula. Age and height are prefilled from Google Health when available; you can enter or override them manually. The scale must also supply impedance data. Heart rate is displayed on models that report it.
-4. To export weight and available body fat, grant access when prompted at launch and tap **Save to Google Health** after weighing. You can dismiss the prompt and connect later from the app. This uses Google Health directly, not Health Connect. It requires Google Play services and an eligible Google Health account. Google has not yet verified this integration; some accounts may be unable to connect. This does not affect local weighing.
+3. For body composition, open **Body composition profile** and set your sex and preferred formula. Set your age and height in Google Health; the app reads them after sign-in. The scale must also supply impedance data. Heart rate is displayed on models that report it.
+4. To export weight and available body fat, grant access when prompted at launch and tap **Save to Google Health** after weighing. You can dismiss the prompt and reopen the app to try again. This uses Google Health directly, not Health Connect. It requires Google Play services and an eligible Google Health account. Google has not yet verified this integration; some accounts may be unable to connect. This does not affect local weighing.
 
 If Android refuses to update an older sideloaded build signed with a different certificate, uninstall that build before installing this one. Uninstalling clears Fityoub Scale's local settings.
 

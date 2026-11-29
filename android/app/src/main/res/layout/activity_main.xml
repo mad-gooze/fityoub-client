@@ -82,13 +82,6 @@
                 android:layout_marginTop="16dp"
                 android:text="Body composition profile" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/connectGoogleHealth"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Connect Google Health" />
-
             <TextView
                 android:id="@+id/googleStatus"
                 android:layout_width="match_parent"
